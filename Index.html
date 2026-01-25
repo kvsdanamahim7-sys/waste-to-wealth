@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>K-Job Korea | บริการจัดหางานในเกาหลี</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts (Prompt for Thai) -->
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body {
+            font-family: 'Prompt', sans-serif;
+            background-color: #f3f4f6;
+        }
+        .scroll-hide::-webkit-scrollbar {
+            display: none;
+        }
+        .scroll-hide {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Animation สำหรับ Toast Notification */
+        @keyframes fadeInOut {
+            0% { opacity: 0; transform: translateY(20px); }
+            10% { opacity: 1; transform: translateY(0); }
+            90% { opacity: 1; transform: translateY(0); }
+            100% { opacity: 0; transform: translateY(-20px); }
+        }
+        .toast-show {
+            animation: fadeInOut 3s forwards;
+        }
+    </style>
+</head>
+<body class="text-gray-800 flex flex-col min-h-screen relative">
+
+    <!-- Toast Notification (แจ้งเตือนเมื่อคัดลอก) -->
+    <div id="toast" class="fixed bottom-20 left-1/2 transform -translate-x-1/2 bg-gray-800 text-white px-6 py-3 rounded-full shadow-2xl opacity-0 pointer-events-none z-50 flex items-center gap-3 w-max max-w-[90%]">
+        <i class="fa-solid fa-circle-check text-green-400 text-xl"></i>
+        <div>
+            <p class="font-bold text-sm">คัดลอกข้อมูลงานแล้ว!</p>
+            <p class="text-xs text-gray-300">กด "วาง" ในแชทไลน์ได้เลยครับ</p>
+        </div>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="bg-blue-900 text-white sticky top-0 z-40 shadow-lg">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <i class="fa-solid fa-plane-departure text-2xl text-yellow-400"></i>
+                <div>
+                    <h1 class="text-xl font-bold leading-none uppercase">K-Job Service</h1>
+                    <p class="text-xs text-gray-300">บริการจัดหางานในเกาหลี</p>
+                </div>
+            </div>
+            <a href="https://line.me/ti/p/~pkzd_3012" target="_blank" class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-full text-sm font-medium transition flex items-center gap-2">
+                <i class="fa-brands fa-line text-lg"></i> ติดต่อแอดมิน
+            </a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="bg-blue-800 text-white py-8 px-4 text-center rounded-b-[2rem] mb-6 shadow-md relative overflow-hidden">
+        <div class="absolute inset-0 opacity-10 bg-[url('https://images.unsplash.com/photo-1517154421773-0529f29ea451?q=80&w=2070&auto=format&fit=crop')] bg-cover bg-center"></div>
+        <div class="relative z-10 max-w-2xl mx-auto">
+            <h2 class="text-2xl md:text-3xl font-bold mb-2">บริการจัดหางาน KR</h2>
+            <p class="text-blue-100 text-sm">มีงานรองรับหลากหลายประเภท ทั้งงานโรงงาน เกษตร และงานบริการ</p>
+        </div>
+    </header>
+
+    <!-- Menu / Categories -->
+    <div class="container mx-auto px-4 mb-8">
+        <h3 class="text-lg font-semibold mb-3 text-gray-700"><i class="fa-solid fa-list-ul mr-2"></i>เลือกประเภทงาน</h3>
+        <div class="flex space-x-3 overflow-x-auto pb-4 scroll-hide" id="category-container">
+            <!-- Buttons will be injected by JS -->
+        </div>
+    </div>
+
+    <!-- Job Listings -->
+    <main class="container mx-auto px-4 pb-12 flex-grow">
+        <div id="job-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Job Cards will be injected by JS -->
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-gray-400 py-6 mt-auto">
+        <div class="container mx-auto px-4 text-center">
+            <p>&copy; 2024 K-Job Service Korea. All rights reserved.</p>
+            <div class="mt-4 flex justify-center space-x-4">
+                <a href="#" class="hover:text-white transition"><i class="fa-brands fa-facebook text-xl"></i></a>
+                <a href="https://lin.ee/T5FgJFR" target="_blank" class="hover:text-white transition"><i class="fa-brands fa-line text-xl"></i></a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+			
+			
+function applyJob(id, title, location, fee) {
+    const message =
+`สนใจงานรหัส: ${id}
+${title}
+พื้นที่: ${location}
+ค่าบริการจัดหา: ${fee}`;
+
+    // คัดลอกข้อความ
+    navigator.clipboard.writeText(message).then(() => {
+        showToast(); // 👈 สำคัญมาก (ของคุณมีแล้วแต่ไม่เคยเรียก)
+        window.open("https://lin.ee/T5FgJFR", "_blank");
+    }).catch(() => {
+        alert("ไม่สามารถคัดลอกข้อความได้ กรุณาคัดลอกเอง");
+        window.open("https://lin.ee/T5FgJFR", "_blank");
+    });
+}
+			// --- 1. ข้อมูลงาน ---
+        const jobs = [
+            {
+                id: "KR001",
+                title: "งานสวนผัก (กะหล่ำปลี)",
+                category: "garden", 
+                type: "งานสวนประจำ",
+                image: " https://hkm.hrdi.or.th/upload/images/Uploads/Images/Veg/%E0%B8%95%E0%B8%A3%E0%B8%B0%E0%B8%81%E0%B8%B9%E0%B8%A5%E0%B8%81%E0%B8%B0%E0%B8%AB%E0%B8%A5%E0%B9%88%E0%B8%B3/%E0%B8%81%E0%B8%B0%E0%B8%AB%E0%B8%A5%E0%B9%88%E0%B8%B3%E0%B8%9B%E0%B8%A5%E0%B8%B5%E0%B8%A3%E0%B8%B9%E0%B8%9B%E0%B8%AB%E0%B8%B1%E0%B8%A7%E0%B9%83%E0%B8%88/DSC_0547.jpg",
+                salary: "1.8 - 2.0 ล้านวอน",
+                location: "ชุงชองใต้",
+                details: "ต้องการคนงานชาย/หญิง แข็งแรง ทนแดดได้ มีที่พักให้ฟรี อาหาร 2 มื้อ",
+                fee: "10,000 วอน",
+                tags: ["ชาย/หญิง", "ที่พักฟรี"]
+            },
+            {
+                id: "KR002",
+                title: "โรงงานผลิตชิ้นส่วนรถยนต์",
+                category: "factory",
+                type: "โรงงาน",
+                image: "https://images.unsplash.com/photo-1635350644153-2713f0ae6724?auto=format&fit=crop&q=80&w=600",
+                salary: "2.2 ล้านวอน++",
+                location: "อินชอน",
+                details: "งานไลน์ผลิต เข้ากะได้ รับสมัครคู่รักหรือเพื่อน งานยืนทำ",
+                fee: "10,000 วอน",
+                tags: ["คู่รัก", "โอทีเยอะ"]
+            },
+            {
+                id: "KR003",
+                title: "พนักงานทำความสะอาดโรงแรม",
+                category: "hotel",
+                type: "โรงแรม",
+                image: "https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&q=80&w=600",
+                salary: "1.9 ล้านวอน",
+                location: "โซล",
+                details: "ปูเตียง ทำความสะอาดห้องพัก ไม่จำเป็นต้องมีประสบการณ์ มีชุดยูนิฟอร์ม",
+                fee: "10,000 วอน",
+                tags: ["หญิง", "งานในร่ม"]
+            },
+            {
+                id: "KR004",
+                title: "งานก่อสร้าง (ผูกเหล็ก/เทปูน)",
+                category: "construction",
+                type: "ก่อสร้าง",
+                image: "https://images.unsplash.com/photo-1541888946425-d81bb19240f5?auto=format&fit=crop&q=80&w=600",
+                salary: "วันละ 130,000 วอน",
+                location: "คยองกีโด",
+                details: "รับเฉพาะชาย ร่างกายแข็งแรง จ่ายเงินรายวัน หรือ รายวิก",
+                fee: "10,000 วอน",
+                tags: ["ชาย", "รายได้ดี"]
+            },
+            {
+                id: "KR005",
+                title: "เก็บผลไม้ (ตามฤดูกาล)",
+                category: "farm",
+                type: "ฟาร์ม",
+                image: "https://images.unsplash.com/photo-1605218457335-e5e6e30953bf?auto=format&fit=crop&q=80&w=600",
+                salary: "2.0 ล้านวอน",
+                location: "จอลลา",
+                details: "งานฟาร์มสาลี่/แอปเปิ้ล งานไม่หนักมาก เหมาะสำหรับคนเริ่มงานใหม่",
+                fee: "10,000 วอน",
+                tags: ["ชาย/หญิง", "บรรยากาศดี"]
+            },
+            {
+                id: "KR006",
+                title: "งานคู่ (สามี-ภรรยา) โรงงานอาหาร",
+                category: "couple",
+                type: "งานคู่",
+                image: "https://images.unsplash.com/photo-1566385101042-1a0aa0c1268c?auto=format&fit=crop&q=80&w=600",
+                salary: "คู่ละ 4.2 ล้านวอน",
+                location: "ปูซาน",
+                details: "แพ็คอาหารทะเลแช่แข็ง มีห้องพักแยกสำหรับคู่รัก",
+                fee: "10,000 วอน",
+                tags: ["งานคู่", "ห้องส่วนตัว"]
+            },
+            {
+                id: "KR007",
+                title: "งานเดี่ยว (โรงงานพลาสติก)",
+                category: "single",
+                type: "งานเดี่ยว",
+                image: "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&q=80&w=600",
+                salary: "2.1 ล้านวอน",
+                location: "แทกู",
+                details: "ฉีดพลาสติก ตรวจสอบคุณภาพงาน (QC) ไม่ต้องใช้วุฒิ",
+                fee: "10,000 วอน",
+                tags: ["ชาย/หญิง", "งานสบาย"]
+            }
+        ];
+
+        // --- 2. หมวดหมู่ ---
+        const categories = [
+            { id: 'all', name: 'ทั้งหมด', icon: 'fa-layer-group' },
+            { id: 'couple', name: 'งานคู่', icon: 'fa-user-group' },
+            { id: 'single', name: 'งานเดี่ยว', icon: 'fa-user' },
+            { id: 'garden', name: 'งานสวนประจำ', icon: 'fa-leaf' },
+            { id: 'hotel', name: 'โรงแรม', icon: 'fa-hotel' },
+            { id: 'factory', name: 'โรงงาน', icon: 'fa-industry' },
+            { id: 'farm', name: 'ฟาร์ม', icon: 'fa-tractor' },
+            { id: 'construction', name: 'ก่อสร้าง', icon: 'fa-hammer' },
+						{ id: 'Arabair', name: 'อาราไบร์',
+					    icon: 'fa-wheat-awn' },
+        ];
+
+        let currentCategory = 'all';
+
+        // --- 3. ฟังก์ชัน Render ---
+        function renderCategories() {
+            const container = document.getElementById('category-container');
+            container.innerHTML = categories.map(cat => `
+                <button 
+                    onclick="filterJobs('${cat.id}')"
+                    class="${currentCategory === cat.id ? 'bg-blue-600 text-white shadow-md' : 'bg-white text-gray-600 hover:bg-gray-100 border border-gray-200'} 
+                           whitespace-nowrap px-4 py-2 rounded-full text-sm font-medium transition flex items-center gap-2 flex-shrink-0">
+                    <i class="fa-solid ${cat.icon}"></i> ${cat.name}
+                </button>
+            `).join('');
+        }
+
+        function renderJobs(filterId) {
+            const container = document.getElementById('job-list');
+            const filteredJobs = filterId === 'all' 
+                ? jobs 
+                : jobs.filter(job => job.category === filterId);
+
+            if (filteredJobs.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full text-center py-10 text-gray-500">
+                        <i class="fa-solid fa-folder-open text-4xl mb-3"></i>
+                        <p>ยังไม่มีงานในหมวดหมู่นี้ขณะนี้</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = filteredJobs.map(job => `
+                <div class="bg-white rounded-xl shadow-sm hover:shadow-lg transition duration-300 overflow-hidden border border-gray-100 flex flex-col h-full">
+                    <div class="h-48 overflow-hidden relative group">
+                        <img src="${job.image}" alt="${job.title}" class="w-full h-full object-cover transition duration-500 group-hover:scale-110" onerror="this.src='https://placehold.co/600x400?text=Job+Image'">
+                        <div class="absolute top-3 left-3 bg-blue-600 text-white text-xs font-bold px-2 py-1 rounded shadow">
+                            ID: ${job.id}
+                        </div>
+                        <div class="absolute top-3 right-3 bg-white/90 text-gray-800 text-xs font-bold px-2 py-1 rounded shadow">
+                            <i class="fa-solid fa-tag text-blue-500"></i> ${job.type}
+                        </div>
+                    </div>
+
+                    <div class="p-5 flex-grow">
+                        <h3 class="text-lg font-bold text-gray-800 mb-2 leading-tight">${job.title}</h3>
+                        
+                        <div class="space-y-2 text-sm text-gray-600 mb-4">
+                            <p><i class="fa-solid fa-money-bill-wave text-green-500 w-5"></i> <span class="font-semibold">รายได้:</span> ${job.salary}</p>
+                            <p><i class="fa-solid fa-map-marker-alt text-red-500 w-5"></i> <span class="font-semibold">สถานที่:</span> ${job.location}</p>
+                            <p><i class="fa-solid fa-won-sign text-blue-500 w-5"></i> <span class="font-semibold text-blue-700">บริการจัดหางาน KR:</span> ${job.fee}</p>
+                            <p class="line-clamp-2 italic text-gray-500 mt-2"><i class="fa-solid fa-circle-info text-blue-400 w-5"></i> ${job.details}</p>
+                        </div>
+
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            ${job.tags.map(tag => `<span class="bg-gray-100 text-gray-600 text-xs px-2 py-1 rounded border border-gray-200">${tag}</span>`).join('')}
+                        </div>
+                    </div>
+
+                    <div class="p-4 border-t border-gray-100 bg-gray-50">
+										<button onclick="applyJob(
+  '${job.id}',
+  '${job.title}',
+  '${job.location}',
+  '${job.fee}'
+)" class="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-2.5 rounded-lg shadow-md transition flex justify-center items-center gap-2 active:scale-95">
+                            <i class="fa-brands fa-line text-xl"></i> สนใจงานนี้
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+						
+        }
+
+        // --- 4. Logic การทำงาน ---
+
+        function filterJobs(categoryId) {
+            currentCategory = categoryId;
+            renderCategories();
+            renderJobs(categoryId);
+        }
+
+        
+        function showToast() {
+            const toast = document.getElementById('toast');
+            toast.classList.remove('toast-show');
+            void toast.offsetWidth;
+            toast.classList.add('toast-show');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderCategories();
+            renderJobs('all');
+        });
+
+    </script>
+</body>
+</html>
+
+
